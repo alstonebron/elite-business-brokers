@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elite Business Brokers — What is your business worth?</title>
+<meta name="description" content="Confidential business valuation calculator and broker representation. See what your business could sell for, what you'd keep, and talk to a broker — no obligation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">Elite <em>Business</em> Brokers</span><span class="sub">Est. TODO-EBB-YEAR</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="sell.html">Sell</a>
+      <a href="buy.html">Buy</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="faq.html">FAQ</a>
+      <a class="head-cta" href="#book">Book a confidential call</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>What is your business worth?</h1>
+      <p class="lede">Get a real asking-price range in about a minute — then see exactly what
+        you'd keep after commission and closing costs. No email required to see your number,
+        no obligation to talk. If you like what you see, a broker will review it with you,
+        confidentially.</p>
+      <div class="hero-stats" aria-label="How it works">
+        <div class="stat"><b>Confidential</b><span>Your details never leave the conversation</span></div>
+        <div class="stat"><b>Open math</b><span>See the formula behind every number</span></div>
+        <div class="stat"><b>Broker-reviewed</b><span>A person checks your estimate before it's final</span></div>
+      </div>
+      <p class="hero-ctas"><a class="btn btn-ghost" href="sell.html">I'm thinking of selling</a>
+      <a class="btn btn-ghost" href="buy.html">I'm looking to buy</a></p>
+    </div>
+
+    <!-- ============ CALCULATOR ============ -->
+    <div class="calc" data-calculator id="calc">
+      <h2>Instant valuation</h2>
+      <p class="calc-sub">Seller &amp; buyer views. Updates as you type.</p>
+      <div class="calc-mode" role="group" aria-label="Calculator mode">
+        <button type="button" data-calc-mode="seller" aria-pressed="true">I'm selling</button>
+        <button type="button" data-calc-mode="buyer" aria-pressed="false">I'm buying</button>
+      </div>
+      <div class="calc-grid">
+        <div>
+          <label for="f-industry">Industry</label>
+          <select id="f-industry" data-in="industry">
+            <option value="restaurants">Restaurant / food service</option>
+            <option value="retail">Retail / e-commerce</option>
+            <option value="services" selected>Home &amp; personal services</option>
+            <option value="trades">Construction / trades</option>
+            <option value="healthcare">Health / dental / veterinary</option>
+            <option value="manufacturing">Manufacturing / distribution</option>
+            <option value="professional">Professional / B2B services</option>
+            <option value="saas">SaaS / online / recurring revenue</option>
+            <option value="other">Other / not sure</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-sde">Owner earnings (SDE) / year</label>
+          <input id="f-sde" data-in="sde" type="number" min="0" step="1000" value="180000" inputmode="numeric">
+          <p class="hint">Profit + your salary + one-time expenses.</p>
+        </div>
+        <div>
+          <label for="f-commission">Broker commission %</label>
+          <input id="f-commission" data-in="commission" type="number" min="0" max="100" step="0.5" value="10">
+        </div>
+        <div>
+          <label for="f-closing">Closing costs %</label>
+          <input id="f-closing" data-in="closing" type="number" min="0" max="100" step="0.5" value="3">
+        </div>
+        <div data-buyer-field style="display:none">
+          <label for="f-down">Down payment %</label>
+          <input id="f-down" data-in="down" type="number" min="0" max="100" step="5" value="20">
+        </div>
+        <div data-buyer-field style="display:none">
+          <label for="f-rate">Loan rate %</label>
+          <input id="f-rate" data-in="rate" type="number" min="0" step="0.25" value="9">
+        </div>
+        <div data-buyer-field class="full" style="display:none">
+          <label for="f-term">Loan term</label>
+          <select id="f-term" data-in="term">
+            <option value="5">5 years</option>
+            <option value="7">7 years</option>
+            <option value="10" selected>10 years</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="calc-error" data-calc-error style="display:none"></div>
+      <div data-calc-result>
+        <div class="rangebar" aria-hidden="true">
+          <div class="rb-track"><div class="rb-fill" data-rb-fill></div><div class="rb-marker" data-rb-marker></div></div>
+          <div class="rb-labels"><span data-rb-low>—</span><span>Estimated asking-price range</span><span data-rb-high>—</span></div>
+        </div>
+        <p class="calc-sub" data-calc-sub style="margin-top:10px"></p>
+        <div class="big money" data-calc-big>—</div>
+        <table class="calc-rows" data-calc-rows aria-label="Calculator results"></table>
+      </div>
+      <p class="calc-formula" data-calc-formula></p>
+      <p class="calc-actions"><a class="btn btn-ink" href="#book">Get my broker-reviewed number</a>
+      <a href="calculator.html">Open full calculator</a></p>
+    </div>
+    <!-- ============ /CALCULATOR ============ -->
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Sold like a deal, not a listing</h2>
+      <p>Most business-for-sale sites make you the product: your number is paywalled, your
+        email is auctioned, and the “estimate” is a teaser. We do the opposite — open math,
+        a named broker, and a process you can inspect before you share anything.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Start with the range</h3><p>Your calculator estimate uses the same SDE-multiple method buyers and lenders use. It is a starting point, honestly labeled — not an appraisal dressed up as precision.</p></li>
+      <li><h3>A broker reviews it, confidentially</h3><p>We look at your industry, size, owner dependence, and local demand, then tell you where in the range a real buyer would land — and what would move it up.</p></li>
+      <li><h3>Prepare, then go to market quietly</h3><p>Clean numbers, a proper package, and qualified buyers only. Your name, employees, and customers never hear about it from us.</p></li>
+      <li><h3>Negotiate to close</h3><p>Offers, financing, diligence, and the SBA lender dance — handled, so the price you agreed is the price you keep.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head"><h2>Two doors, same standard</h2></div>
+    <div class="two-col">
+      <div>
+        <h3>Selling?</h3>
+        <p>Know your range, know your net, then decide. See <a href="sell.html">how selling with us works</a> — timeline, fees in plain language, and how confidentiality is protected.</p>
+      </div>
+      <div>
+        <h3>Buying?</h3>
+        <p>Run the affordability math before you fall for a business: down payment, loan payment, and whether the cash flow covers the debt (DSCR). See <a href="buy.html">buyer readiness</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="book">
+  <div class="wrap two-col">
+    <div>
+      <h2>Book a confidential call</h2>
+      <p>Tell us a little about the business and what you're thinking. We reply personally —
+        no drip campaign, no script. Prefer email? <span class="money">TODO-EBB-EMAIL</span>.
+        Prefer voice? <span class="money">TODO-EBB-PHONE</span>.</p>
+      <div class="callout">
+        <p style="margin:0"><strong>What happens next:</strong> we review your estimate (it travels with this form),
+        then reach out within one business day to schedule. Nothing is shared with buyers or third parties at this stage.</p>
+      </div>
+    </div>
+    <form class="lead-form" novalidate>
+      <input type="hidden" name="estimate" data-estimate-carry value="">
+      <div class="field"><label for="bk-name">Your name</label><input id="bk-name" name="name" required data-label="name" autocomplete="name"><p class="field-error"></p></div>
+      <div class="field"><label for="bk-email">Email</label><input id="bk-email" name="email" type="email" required data-label="email" autocomplete="email"><p class="field-error"></p></div>
+      <div class="field"><label for="bk-phone">Phone (optional)</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel"><p class="field-error"></p></div>
+      <div class="field"><label for="bk-topic">I'm interested in</label>
+        <select id="bk-topic" name="topic">
+          <option>Selling my business</option><option>Buying a business</option>
+          <option>Valuation only</option><option>Not sure yet</option>
+        </select><p class="field-error"></p></div>
+      <div class="field"><label for="bk-msg">Anything we should know?</label><textarea id="bk-msg" name="message" rows="3"></textarea><p class="field-error"></p></div>
+      <button class="btn" type="submit">Request my confidential call</button>
+      <p class="small">Submitting opens your email app with the form filled in — TODO-EBB: wire to CRM when live.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>Elite Business Brokers</h3>
+        <p>TODO-EBB tagline/address. Broker of record: TODO-EBB-BROKER-NAME,
+        License TODO-EBB-LICENSE. TODO-EBB city/state service area.</p>
+      </div>
+      <div><h3>Explore</h3><ul>
+        <li><a href="sell.html">Sell your business</a></li>
+        <li><a href="buy.html">Buy a business</a></li>
+        <li><a href="calculator.html">Valuation &amp; affordability calculator</a></li>
+        <li><a href="faq.html">Questions, answered</a></li>
+      </ul></div>
+      <div><h3>Talk to a broker</h3><ul>
+        <li><span class="money">TODO-EBB-PHONE</span></li>
+        <li><span class="money">TODO-EBB-EMAIL</span></li>
+        <li><a href="#book">Book a confidential call</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-base">
+      <span>© TODO-EBB-YEAR Elite Business Brokers. Estimates are not appraisals.</span>
+      <span>bigbusinessbrokers.com</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="calc/calculator.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

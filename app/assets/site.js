@@ -1,0 +1,175 @@
+/* Elite Business Brokers — shared UI behavior.
+   Calculator binding talks to calc/calculator.js (pure engine). */
+(function () {
+  'use strict';
+
+  var fmt = function (n) {
+    if (n === null || n === undefined || isNaN(n)) return '—';
+    return '$' + Math.round(n).toLocaleString('en-US');
+  };
+
+  function val(root, sel) {
+    var el = root.querySelector(sel);
+    return el ? el.value : '';
+  }
+
+  /* ---------- calculator ---------- */
+  function bindCalculator(root) {
+    if (!root) return;
+    var engine = window.EBBCalculator;
+    if (!engine) return;
+
+    var mode = 'seller';
+    var modeBtns = root.querySelectorAll('[data-calc-mode]');
+    var out = {
+      result: root.querySelector('[data-calc-result]'),
+      error: root.querySelector('[data-calc-error]'),
+      big: root.querySelector('[data-calc-big]'),
+      sub: root.querySelector('[data-calc-sub]'),
+      rows: root.querySelector('[data-calc-rows]'),
+      fill: root.querySelector('[data-rb-fill]'),
+      marker: root.querySelector('[data-rb-marker]'),
+      lowLabel: root.querySelector('[data-rb-low]'),
+      highLabel: root.querySelector('[data-rb-high]'),
+      formula: root.querySelector('[data-calc-formula]'),
+    };
+
+    function setMode(m) {
+      mode = m;
+      modeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-calc-mode') === m ? 'true' : 'false'); });
+      root.querySelectorAll('[data-buyer-field]').forEach(function (f) {
+        f.style.display = m === 'buyer' ? '' : 'none';
+      });
+      run();
+    }
+    modeBtns.forEach(function (b) {
+      b.addEventListener('click', function () { setMode(b.getAttribute('data-calc-mode')); });
+    });
+
+    function run() {
+      var inputs = {
+        industryId: val(root, '[data-in="industry"]'),
+        sde: val(root, '[data-in="sde"]'),
+        commissionPct: val(root, '[data-in="commission"]'),
+        closingPct: val(root, '[data-in="closing"]'),
+        downPct: val(root, '[data-in="down"]'),
+        ratePct: val(root, '[data-in="rate"]'),
+        termYears: val(root, '[data-in="term"]'),
+      };
+      var r = engine.calculate(inputs);
+
+      if (!r.ok) {
+        out.error.textContent = r.errors.join(' ');
+        out.error.style.display = 'block';
+        out.result.style.display = 'none';
+        if (out.formula) out.formula.style.display = 'none';
+        return;
+      }
+      out.error.style.display = 'none';
+      out.result.style.display = '';
+      if (out.formula) out.formula.style.display = '';
+
+      out.big.textContent = fmt(r.low) + ' – ' + fmt(r.high);
+      out.sub.textContent = mode === 'buyer'
+        ? 'Estimated asking-price range at a ' + r.multiple + '× SDE multiple.'
+        : 'Estimated asking-price range at a ' + r.multiple + '× SDE multiple. Most deals land near the middle.';
+
+      // range bar: domain from 0.5*low .. 1.5*high so the fill always fits
+      var lo = r.low * 0.5, hi = r.high * 1.5, span = hi - lo;
+      var pct = function (x) { return Math.max(0, Math.min(100, ((x - lo) / span) * 100)); };
+      out.fill.style.left = pct(r.low) + '%';
+      out.fill.style.width = (pct(r.high) - pct(r.low)) + '%';
+      out.marker.style.left = 'calc(' + pct(r.mid) + '% - 1px)';
+      out.lowLabel.textContent = fmt(r.low);
+      out.highLabel.textContent = fmt(r.high);
+
+      var rows = [];
+      if (mode === 'seller') {
+        rows = [
+          ['Likely range (middle)', fmt(r.mid)],
+          ['You keep after commission & closing', fmt(r.netMid)],
+          ['You keep — low end', fmt(r.netLow)],
+          ['You keep — high end', fmt(r.netHigh)],
+        ];
+      } else {
+        rows = [
+          ['Likely price (middle)', fmt(r.mid)],
+          ['Down payment', fmt(r.downPayment)],
+          ['Loan amount', fmt(r.loanAmount)],
+          ['Monthly payment (P&I)', r.monthly === null ? '—' : fmt(r.monthly) + '/mo'],
+          ['Debt coverage (DSCR)', r.dscr === null ? 'No loan — cash purchase' : r.dscr.toFixed(2) + '×'],
+          ['Cash-on-cash return', r.cashOnCash === null ? '—' : r.cashOnCash + '%'],
+        ];
+      }
+      out.rows.innerHTML = rows.map(function (row) {
+        return '<tr><td>' + row[0] + '</td><td>' + row[1] + '</td></tr>';
+      }).join('');
+
+      if (out.formula) {
+        out.formula.innerHTML = mode === 'buyer'
+          ? 'How we got this: <code>price = SDE × ' + r.multiple + '</code>, then a 20% down loan amortized over the term at your rate. DSCR = SDE ÷ annual debt payments; lenders generally want 1.25× or better.'
+          : 'How we got this: <code>price = SDE × ' + r.multiple + '</code> (mid-point), shown as a range. “You keep” subtracts broker commission and closing costs from the price. This is an estimate, not an appraisal.';
+      }
+
+      // carry the estimate into the lead form, if present on the page
+      var carry = root.querySelector('[data-estimate-carry]');
+      if (carry) carry.value = 'Estimate: ' + fmt(r.low) + ' – ' + fmt(r.high) + ' (mid ' + fmt(r.mid) + ', ' + r.multiple + '× SDE) via ' + mode + ' calculator';
+    }
+
+    root.querySelectorAll('[data-in]').forEach(function (el) {
+      el.addEventListener('input', run);
+      el.addEventListener('change', run);
+    });
+    run();
+  }
+
+  /* ---------- faq accordion ---------- */
+  function initFaq() {
+    document.querySelectorAll('.faq-item .faq-q').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var item = btn.closest('.faq-item');
+        var open = item.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+  }
+
+  /* ---------- lead forms ---------- */
+  function initLeadForms() {
+    document.querySelectorAll('form.lead-form').forEach(function (form) {
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var valid = true;
+        form.querySelectorAll('[required]').forEach(function (f) {
+          var wrap = f.closest('.field');
+          var errEl = wrap ? wrap.querySelector('.field-error') : null;
+          var bad = !f.value.trim() || (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim()));
+          if (errEl) {
+            errEl.textContent = bad ? 'Please add a valid ' + (f.getAttribute('data-label') || 'value') + '.' : '';
+            errEl.classList.toggle('show', bad);
+          }
+          if (bad) valid = false;
+        });
+        if (!valid) return;
+
+        var data = {};
+        form.querySelectorAll('[name]').forEach(function (f) { data[f.name] = f.value.trim(); });
+        var subject = encodeURIComponent(data.topic || 'Valuation request') + ' — Elite Business Brokers';
+        var body = encodeURIComponent(Object.keys(data).map(function (k) { return k + ': ' + data[k]; }).join('\n'));
+        // TODO-EBB: replace with CRM/webhook endpoint when wired. mailto keeps v1 functional.
+        window.location.href = 'mailto:TODO-EBB-EMAIL?subject=' + subject + '&body=' + body;
+
+        var ok = document.createElement('div');
+        ok.className = 'form-ok';
+        ok.textContent = 'Almost done — your email app should open with everything filled in. Prefer to talk? Call TODO-EBB-PHONE.';
+        form.appendChild(ok);
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-calculator]').forEach(bindCalculator);
+    initFaq();
+    initLeadForms();
+  });
+})();

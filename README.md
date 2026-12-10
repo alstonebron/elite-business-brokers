@@ -18,8 +18,29 @@ No build step, no dependencies. Pages: `index.html`, `calculator.html`,
 (pure, tested). Tests:
 
 ```bash
-node app/calc/calculator.test.mjs   # 32 checks
+node app/calc/calculator.test.mjs      # 32 checks (v1 math)
+node app/calc/calculator.v2.test.mjs   # 46 checks (drivers, recalibration, buyer expansion)
 ```
+
+## Calculator v2 (verified vs BizBuySell + 2026 data, Jev-judged)
+
+- Multiples recalibrated to 2026 marketplace medians (services 2.5x, trades 2.7x,
+  SaaS 3.3x, restaurants 2.3x; car-wash 4.7x / laundromat 4.1x added).
+- Five value drivers (owner involvement, growth, durability, qualifications,
+  records) blend the multiple, clamped to the 0.85x-1.15x market band.
+- Revenue benchmark: SDE margin vs industry typical, with verdict.
+- Buyer: ROI incl. principal paydown, reverse buying power (cash- vs
+  coverage-limited), working capital + current/quick ratios.
+
+## Discoverability (SEO/AEO/GEO) + OpenAI App
+
+- JSON-LD on every page (Organization/WebSite/Service/WebApplication/FAQPage/
+  HowTo), matched to visible text; canonical + OpenGraph; robots.txt,
+  sitemap.xml, llms.txt. Honest note: schema describes the entity; the visible
+  Q&A/steps are what AI systems quote.
+- `app/mcp/` — MCP server wrapping the identical engine (4 tools:
+  calculate_valuation, buyer_affordability, working_capital, list_industries).
+  Deploy over HTTPS and submit as a ChatGPT App. See `app/mcp/README.md`.
 
 ## Deploy (the domain is currently parked at GoDaddy)
 

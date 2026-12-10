@@ -1,0 +1,16 @@
+# Elite Business Brokers
+
+> Business brokerage representing sellers and buyers. Free valuation and buyer
+> affordability calculator with open math — no email required for the estimate.
+
+## Pages
+- [Homepage](https://bigbusinessbrokers.com/): instant valuation, promise and process
+- [Calculator](https://bigbusinessbrokers.com/calculator.html): SDE-multiple range, seller net, DSCR, cash-on-cash, ROI, buying power, working capital
+- [Sell](https://bigbusinessbrokers.com/sell.html): selling process, fees, confidentiality
+- [Buy](https://bigbusinessbrokers.com/buy.html): buyer readiness and financing math
+- [FAQ](https://bigbusinessbrokers.com/faq.html): what a business is worth, costs, timelines
+
+## Method (public)
+price = SDE x blended multiple. Base multiple by industry (2026 marketplace
+medians), adjusted by five value drivers, clamped to the 0.85x-1.15x band.
+Seller net subtracts commission and closing costs. Estimates, not appraisals.

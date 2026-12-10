@@ -9,6 +9,39 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
+<link rel="canonical" href="https://bigbusinessbrokers.com/calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Elite Business Brokers">
+<meta property="og:title" content="Valuation & affordability calculator — Elite Business Brokers">
+<meta property="og:description" content="Full seller valuation and buyer affordability calculator: SDE-multiple range, seller net, loan payment, DSCR, cash-on-cash, ROI, buying power and working capital. Open math, no email wall.">
+<meta property="og:url" content="https://bigbusinessbrokers.com/calculator.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@context": "https://schema.org",
+   "@type": "WebApplication",
+   "@id": "https://bigbusinessbrokers.com/calculator#webapp",
+   "name": "Elite Business Brokers Valuation & Affordability Calculator",
+   "url": "https://bigbusinessbrokers.com/calculator.html",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Web",
+   "browserRequirements": "Requires JavaScript",
+   "description": "SDE-multiple business valuation range, seller net after commission and closing costs, and buyer down payment, loan payment, DSCR, cash-on-cash, ROI, buying power and working capital. Open formula, no email required.",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "publisher": {
+    "@id": "https://bigbusinessbrokers.com/#organization"
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <header class="site-head">
@@ -65,6 +98,11 @@
             <p class="hint">Profit + your salary + one-time expenses.</p>
           </div>
           <div>
+            <label for="f-revenue">Annual revenue (optional)</label>
+            <input id="f-revenue" data-in="revenue" type="number" min="0" step="1000" placeholder="e.g. 900000" inputmode="numeric">
+            <p class="hint">We benchmark your SDE margin against the industry.</p>
+          </div>
+          <div>
             <label for="f-commission">Broker commission %</label>
             <input id="f-commission" data-in="commission" type="number" min="0" max="100" step="0.5" value="10">
           </div>
@@ -72,6 +110,73 @@
             <label for="f-closing">Closing costs %</label>
             <input id="f-closing" data-in="closing" type="number" min="0" max="100" step="0.5" value="3">
           </div>
+          <div class="full" style="border-top:1px dashed var(--hairline);padding-top:12px;">
+            <label>Value drivers <span style="font-weight:400;color:var(--slate-soft)">(optional — moves your multiple, clamped to the market band)</span></label>
+          </div>
+          <div>
+            <label for="d-ownerInvolvement">Owner involvement</label>
+            <select id="d-ownerInvolvement" data-driver="ownerInvolvement">
+              <option value="">Not sure / skip</option>
+              <option value="fulltime">Owner works full-time in it</option>
+              <option value="parttime">Part-time / semi-absentee</option>
+              <option value="absentee">Manager-run / absentee</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-growth">5-year growth</label>
+            <select id="d-growth" data-driver="growth">
+              <option value="">Not sure / skip</option>
+              <option value="decline">Steady decline</option>
+              <option value="flat">Steady &amp; sustainable</option>
+              <option value="growth">Consistent growth</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-durability">Revenue durability</label>
+            <select id="d-durability" data-driver="durability">
+              <option value="">Not sure / skip</option>
+              <option value="new">Mostly new customers</option>
+              <option value="mixed">Partly recurring</option>
+              <option value="recurring">Contracts / subscriptions</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-qualifications">Buyer qualifications</label>
+            <select id="d-qualifications" data-driver="qualifications">
+              <option value="">Not sure / skip</option>
+              <option value="licensed">License / credential required</option>
+              <option value="experience">Some experience needed</option>
+              <option value="capable">Generally capable buyer</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="d-records">Financial records</label>
+            <select id="d-records" data-driver="records">
+              <option value="">Not sure / skip</option>
+              <option value="messy">Books are a mess</option>
+              <option value="reasonable">Reasonable records</option>
+              <option value="audited">Clean / audited financials</option>
+            </select>
+          </div>
+          <div data-buyer-field style="display:none">
+            <label for="f-cash">Cash available for down payment</label>
+            <input id="f-cash" data-in="cash" type="number" min="0" step="5000" placeholder="e.g. 100000" inputmode="numeric">
+            <p class="hint">For max-price-you-can-service.</p>
+          </div>
+          <div data-buyer-field style="display:none">
+            <label for="f-ca">Current assets (optional)</label>
+            <input id="f-ca" data-in="ca" type="number" min="0" step="1000" placeholder="Cash + receivables…" inputmode="numeric">
+          </div>
+          <div data-buyer-field style="display:none">
+            <label for="f-inv">Inventory in that (optional)</label>
+            <input id="f-inv" data-in="inv" type="number" min="0" step="1000" placeholder="Excluded for quick ratio" inputmode="numeric">
+          </div>
+          <div data-buyer-field style="display:none">
+            <label for="f-cl">Current liabilities (optional)</label>
+            <input id="f-cl" data-in="cl" type="number" min="0" step="1000" placeholder="Due within a year" inputmode="numeric">
+          </div>
+
+
           <div data-buyer-field style="display:none">
             <label for="f-down">Down payment %</label>
             <input id="f-down" data-in="down" type="number" min="0" max="100" step="5" value="20">

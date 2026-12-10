@@ -1,0 +1,10 @@
+{
+  "name": "elite-business-brokers-calculator-mcp",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenAI App / MCP server wrapping the Elite Business Brokers valuation engine. Same math as bigbusinessbrokers.com/calculator.html.",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs", "test": "node test.mjs" },
+  "engines": { "node": ">=18" }
+}

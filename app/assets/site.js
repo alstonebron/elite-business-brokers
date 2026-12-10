@@ -52,10 +52,20 @@
         sde: val(root, '[data-in="sde"]'),
         commissionPct: val(root, '[data-in="commission"]'),
         closingPct: val(root, '[data-in="closing"]'),
+        revenue: val(root, '[data-in="revenue"]'),
+        cash: val(root, '[data-in="cash"]'),
+        currentAssets: val(root, '[data-in="ca"]'),
+        inventory: val(root, '[data-in="inv"]'),
+        currentLiabilities: val(root, '[data-in="cl"]'),
         downPct: val(root, '[data-in="down"]'),
         ratePct: val(root, '[data-in="rate"]'),
         termYears: val(root, '[data-in="term"]'),
       };
+      var drivers = {};
+      root.querySelectorAll('[data-driver]').forEach(function (sel) {
+        if (sel.value) drivers[sel.getAttribute('data-driver')] = sel.value;
+      });
+      inputs.drivers = drivers;
       var r = engine.calculate(inputs);
 
       if (!r.ok) {
@@ -71,8 +81,8 @@
 
       out.big.textContent = fmt(r.low) + ' – ' + fmt(r.high);
       out.sub.textContent = mode === 'buyer'
-        ? 'Estimated asking-price range at a ' + r.multiple + '× SDE multiple.'
-        : 'Estimated asking-price range at a ' + r.multiple + '× SDE multiple. Most deals land near the middle.';
+        ? 'Estimated asking-price range at a ' + r.blendedMultiple + '× SDE multiple (industry base ' + r.multiple + '×).'
+        : 'Estimated asking-price range at a ' + r.blendedMultiple + '× SDE multiple (industry base ' + r.multiple + '×). Most deals land near the middle.';
 
       // range bar: domain from 0.5*low .. 1.5*high so the fill always fits
       var lo = r.low * 0.5, hi = r.high * 1.5, span = hi - lo;
@@ -91,6 +101,9 @@
           ['You keep — low end', fmt(r.netLow)],
           ['You keep — high end', fmt(r.netHigh)],
         ];
+        if (r.sdeMargin !== null && r.sdeMargin !== undefined) {
+          rows.push(['SDE margin', r.sdeMargin + '% (typical ' + r.typicalMargin + '% — ' + r.marginVerdict + ')']);
+        }
       } else {
         rows = [
           ['Likely price (middle)', fmt(r.mid)],
@@ -99,7 +112,16 @@
           ['Monthly payment (P&I)', r.monthly === null ? '—' : fmt(r.monthly) + '/mo'],
           ['Debt coverage (DSCR)', r.dscr === null ? 'No loan — cash purchase' : r.dscr.toFixed(2) + '×'],
           ['Cash-on-cash return', r.cashOnCash === null ? '—' : r.cashOnCash + '%'],
+          ['Return on investment (incl. principal)', r.roiPct === null ? '—' : r.roiPct + '%'],
         ];
+        if (r.buyingPower && r.buyingPower.maxPrice > 0) {
+          rows.push(['Max price you can service (' + r.buyingPower.limiting + '-limited)', fmt(r.buyingPower.maxPrice)]);
+        }
+        if (r.workingCapital && r.workingCapital.workingCapital !== null) {
+          rows.push(['Working capital', fmt(r.workingCapital.workingCapital)]);
+          rows.push(['Current ratio', r.workingCapital.currentRatio === null ? '—' : r.workingCapital.currentRatio + '×']);
+          rows.push(['Quick ratio', r.workingCapital.quickRatio === null ? '—' : r.workingCapital.quickRatio + '×']);
+        }
       }
       out.rows.innerHTML = rows.map(function (row) {
         return '<tr><td>' + row[0] + '</td><td>' + row[1] + '</td></tr>';
@@ -107,13 +129,13 @@
 
       if (out.formula) {
         out.formula.innerHTML = mode === 'buyer'
-          ? 'How we got this: <code>price = SDE × ' + r.multiple + '</code>, then a 20% down loan amortized over the term at your rate. DSCR = SDE ÷ annual debt payments; lenders generally want 1.25× or better.'
-          : 'How we got this: <code>price = SDE × ' + r.multiple + '</code> (mid-point), shown as a range. “You keep” subtracts broker commission and closing costs from the price. This is an estimate, not an appraisal.';
+          ? 'How we got this: <code>price = SDE × ' + r.blendedMultiple + '</code>, then a down-payment loan amortized over the term at your rate. DSCR = SDE ÷ annual debt payments (lenders generally want 1.25×+); ROI adds first-year principal paydown to cash flow.'
+          : 'How we got this: <code>price = SDE × ' + r.blendedMultiple + '</code> (mid-point; industry base ' + r.multiple + '×, adjusted by your value drivers, clamped to the market band), shown as a range. “You keep” subtracts broker commission and closing costs. Estimate, not an appraisal.';
       }
 
       // carry the estimate into the lead form, if present on the page
       var carry = root.querySelector('[data-estimate-carry]');
-      if (carry) carry.value = 'Estimate: ' + fmt(r.low) + ' – ' + fmt(r.high) + ' (mid ' + fmt(r.mid) + ', ' + r.multiple + '× SDE) via ' + mode + ' calculator';
+      if (carry) carry.value = 'Estimate: ' + fmt(r.low) + ' – ' + fmt(r.high) + ' (mid ' + fmt(r.mid) + ', blended ' + r.blendedMultiple + '× SDE) via ' + mode + ' calculator';
     }
 
     root.querySelectorAll('[data-in]').forEach(function (el) {

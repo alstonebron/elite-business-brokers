@@ -1,0 +1,25 @@
+import { spawn } from 'node:child_process';
+const p = spawn(process.execPath, ['server.mjs'], { cwd: new URL('.', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), stdio: ['pipe', 'pipe', 'inherit'] });
+let out = '';
+p.stdout.on('data', d => { out += d; });
+const send = (o) => p.stdin.write(JSON.stringify(o) + '\n');
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1' } } });
+await wait(600);
+send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+await wait(600);
+send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'calculate_valuation', arguments: { sde: 200000, industryId: 'services', commissionPct: 10, closingPct: 3, downPct: 20, ratePct: 9, termYears: 10, drivers: { records: 'audited' } } } });
+await wait(800);
+p.kill();
+const lines = out.trim().split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+const init = lines.find(m => m.id === 1)?.result?.serverInfo?.name;
+const tools = lines.find(m => m.id === 2)?.result?.tools?.map(t => t.name) || [];
+const call = lines.find(m => m.id === 3)?.result?.content?.[0]?.text;
+let val = null; try { val = JSON.parse(call); } catch {}
+console.log('server:', init);
+console.log('tools:', tools.join(', '));
+console.log('valuation ok:', val?.ok, '| blended:', val?.blendedMultiple, '| mid:', val?.mid, '| netMid:', val?.netMid, '| dscr:', val?.dscr);
+const pass = init === 'elite-business-brokers-calculator' && tools.length === 4 && val?.ok === true && val?.mid === 530000 && val?.netMid === 461100;
+console.log(pass ? 'PASS MCP handshake + tool call' : 'FAIL');
+process.exit(pass ? 0 : 1);

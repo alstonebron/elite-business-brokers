@@ -8,15 +8,18 @@ Same math as the website, exposed as MCP tools for ChatGPT Apps and any MCP clie
 - `working_capital` — working capital, current ratio, quick ratio
 - `list_industries` — categories, multiples/bands, value drivers
 
-## Run locally (stdio)
+## Run locally
 ```bash
-node server.mjs    # speaks MCP JSON-RPC on stdin/stdout
-node test.mjs      # handshake + live tool-call proof
+node server.mjs          # stdio transport (local dev / desktop clients)
+node server.mjs http     # HTTP transport (POST /mcp JSON-RPC, GET /health) — PORT env, default 8787
+node test.mjs            # stdio handshake + live tool-call proof
+node test-http.mjs       # HTTP handshake + buying-power proof
 ```
 
 ## Deploy for ChatGPT Apps
 OpenAI Apps are remote MCP servers (HTTPS). Deploy this folder to any Node host
-(e.g. a small VPS / Fly / Railway) behind HTTPS, then submit the server URL in
+(e.g. a small VPS / Fly / Railway) running `node server.mjs http` behind HTTPS
+(set PORT to the host's port), then submit the `https://…/mcp` URL in
 the ChatGPT app-publishing flow (developer mode testing first, then directory
 submission). `engine.mjs` is a byte-copy of the site engine
 (`../calc/calculator.js`) — keep them in sync when the math changes; the test

@@ -1,8 +1,9 @@
-// Elite Business Brokers — OpenAI App / MCP server (stdio transport).
-// Wraps the SAME pure engine the website uses (app/calc/calculator.js,
-// copied here as engine.mjs so this folder is deployable as-is).
-// Run: node server.mjs   (speaks MCP JSON-RPC over stdin/stdout)
+// Elite Business Brokers — OpenAI App / MCP server.
+// Transports: stdio (default, local dev / desktop clients) and streamable
+// HTTP (POST /mcp JSON-RPC) for remote hosting behind HTTPS -- the shape
+// ChatGPT Apps expect. Same tools, same engine. Run: node server.mjs [stdio|http]
 import { createInterface } from 'node:readline';
+import { createServer } from 'node:http';
 import { calculate, buyingPower, workingCapital, INDUSTRIES, DRIVERS } from './engine.mjs';
 
 const TOOLS = [
@@ -86,30 +87,60 @@ function callTool(name, args = {}) {
   }
 }
 
-const rl = createInterface({ input: process.stdin });
-let buf = '';
-rl.on('line', (line) => {
-  if (!line.trim()) return;
-  let msg;
-  try { msg = JSON.parse(line); } catch { return; }
-  const reply = (result) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }) + '\n');
-  const fail = (code, message) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: msg.id, error: { code, message } }) + '\n');
-  if (msg.method === 'initialize') {
-    reply({
-      protocolVersion: msg.params?.protocolVersion || '2024-11-05',
-      capabilities: { tools: {} },
-      serverInfo: { name: 'elite-business-brokers-calculator', version: '2.0.0' },
-    });
-  } else if (msg.method === 'notifications/initialized') {
-    // no reply
-  } else if (msg.method === 'tools/list') {
-    reply({ tools: TOOLS });
-  } else if (msg.method === 'tools/call') {
-    try { reply(callTool(msg.params?.name, msg.params?.arguments || {})); }
-    catch (e) { fail(-32603, String(e)); }
-  } else if (msg.method === 'ping') {
-    reply({});
-  } else {
-    fail(-32601, 'Method not found');
+function handle(msg) {
+  const reply = (result) => ({ jsonrpc: '2.0', id: msg.id, result });
+  const fail = (code, message) => ({ jsonrpc: '2.0', id: msg.id, error: { code, message } });
+  try {
+    if (msg.method === 'initialize') {
+      return reply({
+        protocolVersion: msg.params?.protocolVersion || '2024-11-05',
+        capabilities: { tools: {} },
+        serverInfo: { name: 'elite-business-brokers-calculator', version: '2.1.0' },
+      });
+    }
+    if (msg.method === 'notifications/initialized') return null;
+    if (msg.method === 'tools/list') return reply({ tools: TOOLS });
+    if (msg.method === 'tools/call') return reply(callTool(msg.params?.name, msg.params?.arguments || {}));
+    if (msg.method === 'ping') return reply({});
+    return fail(-32601, 'Method not found');
+  } catch (e) {
+    return fail(-32603, String(e));
   }
-});
+}
+
+const mode = process.argv[2] || 'stdio';
+if (mode === 'http') {
+  const port = Number(process.env.PORT || 8787);
+  const server = createServer((req, res) => {
+    if (req.method === 'GET' && req.url === '/health') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ ok: true, server: 'elite-business-brokers-calculator', version: '2.1.0' }));
+    }
+    if (req.method !== 'POST' || req.url !== '/mcp') {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: 'POST JSON-RPC to /mcp' }));
+    }
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 1_000_000) req.destroy(); });
+    req.on('end', () => {
+      let msg;
+      try { msg = JSON.parse(body || '{}'); } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }));
+      }
+      const out = handle(msg);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(out ? JSON.stringify(out) : '');
+    });
+  });
+  server.listen(port, () => console.error(`EBB MCP (http) listening on :${port}  POST /mcp  GET /health`));
+} else {
+  const rl = createInterface({ input: process.stdin });
+  rl.on('line', (line) => {
+    if (!line.trim()) return;
+    let msg;
+    try { msg = JSON.parse(line); } catch { return; }
+    const out = handle(msg);
+    if (out) process.stdout.write(JSON.stringify(out) + '\n');
+  });
+}

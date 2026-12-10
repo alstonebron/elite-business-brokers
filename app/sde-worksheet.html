@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDE add-back worksheet — Elite Business Brokers</title>
+<meta name="description" content="Build your SDE line by line: net profit plus owner salary, interest, depreciation and one-time add-backs, minus non-operating income — then price it in the calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="canonical" href="https://bigbusinessbrokers.com/sde-worksheet.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Elite Business Brokers">
+<meta property="og:title" content="SDE add-back worksheet — Elite Business Brokers">
+<meta property="og:description" content="Build your SDE line by line: net profit plus owner salary, interest, depreciation and one-time add-backs, minus non-operating income — then price it in the calculator.">
+<meta property="og:url" content="https://bigbusinessbrokers.com/sde-worksheet.html">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">Elite <em>Business</em> Brokers</span><span class="sub">Est. TODO-EBB-YEAR</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="sell.html">Sell</a>
+      <a href="buy.html">Buy</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="faq.html">FAQ</a>
+      <a class="head-cta" href="#ask">Ask a broker</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="section" style="padding-top:48px;">
+  <div class="wrap">
+    <div class="section-head">
+      <h1>Build your SDE, line by line.</h1>
+      <p>Buyers don't price your profit — they price <strong>SDE</strong> (seller's discretionary
+        earnings): what one owner-operator could take out of the business. Most owners
+        understate it by leaving add-backs on the table. Walk your own numbers here; the
+        total feeds straight into the <a href="calculator.html">calculator</a>.</p>
+    </div>
+    <div class="two-col">
+      <form class="calc" id="sde-sheet" style="box-shadow:var(--shadow-card);">
+        <h2 style="font-size:1.25rem;">Add-back worksheet</h2>
+        <p class="calc-sub">Latest 12 months. Leave anything blank that doesn't apply.</p>
+        <div class="calc-grid">
+          <div class="full"><label for="s-net">Net profit (after all expenses, before owner pay)</label>
+            <input id="s-net" data-sde="net" type="number" min="0" step="1000" placeholder="e.g. 95000" inputmode="numeric"></div>
+          <div class="full"><label for="s-salary">Owner salary + benefits + vehicle/phone</label>
+            <input id="s-salary" data-sde="salary" type="number" min="0" step="1000" placeholder="e.g. 60000" inputmode="numeric"></div>
+          <div><label for="s-interest">Interest expense</label>
+            <input id="s-interest" data-sde="interest" type="number" min="0" step="500" placeholder="Loan interest you pay" inputmode="numeric"></div>
+          <div><label for="s-depr">Depreciation / amortization</label>
+            <input id="s-depr" data-sde="depr" type="number" min="0" step="500" placeholder="Non-cash charges" inputmode="numeric"></div>
+          <div><label for="s-oneoff">One-time expenses</label>
+            <input id="s-oneoff" data-sde="oneoff" type="number" min="0" step="500" placeholder="Legal, moving, one-off repairs…" inputmode="numeric"></div>
+          <div><label for="s-personal">Personal / discretionary</label>
+            <input id="s-personal" data-sde="personal" type="number" min="0" step="500" placeholder="Travel, dues, family on payroll…" inputmode="numeric"></div>
+          <div><label for="s-nonop">Non-operating income</label>
+            <input id="s-nonop" data-sde="nonop" type="number" min="0" step="500" placeholder="Subtract: rent from others, one-off gains" inputmode="numeric"></div>
+        </div>
+        <div class="calc-result" id="sde-result" style="display:none;">
+          <p class="calc-sub">Your SDE</p>
+          <div class="big money" id="sde-total">—</div>
+          <p class="small" id="sde-breakdown"></p>
+          <p style="margin-top:12px;"><a class="btn btn-ink" href="calculator.html" id="sde-to-calc">Use this in the calculator →</a></p>
+        </div>
+      </form>
+      <div>
+        <h2 style="font-size:1.4rem;">What counts, what doesn't</h2>
+        <table class="plain">
+          <tr><th>Add back (counts)</th><th>Usually doesn't</th></tr>
+          <tr><td>Your salary, benefits, vehicle, phone</td><td>Market-rate manager salary for work you'll still need done</td></tr>
+          <tr><td>Interest, taxes, depreciation (non-cash)</td><td>One-time losses that will recur</td></tr>
+          <tr><td>Truly one-time items (lawsuit settlement, relocation)</td><td>Personal expenses with no paper trail</td></tr>
+          <tr><td>Family-member pay for work a buyer won't need</td><td>“Add-backs” invented after the fact</td></tr>
+        </table>
+        <div class="callout" style="margin-top:20px;"><p style="margin:0"><strong>Rule of thumb:</strong>
+          every add-back needs a document — a tax return line, an invoice, a payroll record.
+          Buyers and lenders trust SDE they can trace. This worksheet gets your number ready
+          for that conversation; a broker review recasts it properly.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var fields=document.querySelectorAll('[data-sde]');
+  var res=document.getElementById('sde-result'), tot=document.getElementById('sde-total'), br=document.getElementById('sde-breakdown'), link=document.getElementById('sde-to-calc');
+  function n(el){ var v=parseFloat(el.value); return isNaN(v)?0:v; }
+  function fmt(x){ return '$'+Math.round(x).toLocaleString('en-US'); }
+  function run(){
+    var net=n(document.querySelector('[data-sde="net"]'));
+    var add=0; fields.forEach(function(f){ if(f.getAttribute('data-sde')!=='net' && f.getAttribute('data-sde')!=='nonop') add+=n(f); });
+    var nonop=n(document.querySelector('[data-sde="nonop"]'));
+    var sde=net+add-nonop;
+    if(sde<=0){ res.style.display='none'; return; }
+    res.style.display='';
+    tot.textContent=fmt(sde);
+    br.textContent='Net profit '+fmt(net)+' + add-backs '+fmt(add)+(nonop?' − non-operating '+fmt(nonop):'')+' = SDE '+fmt(sde)+'. Adjust for market-rate replacement management before pricing.';
+    link.setAttribute('href','calculator.html?sde='+Math.round(sde));
+  }
+  fields.forEach(function(f){ f.addEventListener('input',run); f.addEventListener('change',run); });
+})();
+</script>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><h3>Elite Business Brokers</h3><p>TODO-EBB tagline/address. Broker of record: TODO-EBB-BROKER-NAME, License TODO-EBB-LICENSE. TODO-EBB city/state service area.</p></div>
+      <div><h3>Explore</h3><ul>
+        <li><a href="sell.html">Sell your business</a></li>
+        <li><a href="buy.html">Buy a business</a></li>
+        <li><a href="calculator.html">Valuation &amp; affordability calculator</a></li>
+        <li><a href="faq.html">Questions, answered</a></li>
+        <li><a href="sde-worksheet.html">SDE worksheet</a></li>
+        <li><a href="valuation-report.html">Broker-reviewed valuation</a></li>
+      </ul></div>
+      <div><h3>Talk to a broker</h3><ul>
+        <li><span class="money">TODO-EBB-PHONE</span></li>
+        <li><span class="money">TODO-EBB-EMAIL</span></li>
+        <li><a href="#ask">Ask a broker</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-base"><span>© TODO-EBB-YEAR Elite Business Brokers. Estimates are not appraisals.</span><span>bigbusinessbrokers.com</span></div>
+  </div>
+</footer>
+<script type="module" src="calc/calculator.js"></script>
+<script src="assets/lead-config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

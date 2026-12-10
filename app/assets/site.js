@@ -176,15 +176,23 @@
 
         var data = {};
         form.querySelectorAll('[name]').forEach(function (f) { data[f.name] = f.value.trim(); });
-        var subject = encodeURIComponent(data.topic || 'Valuation request') + ' — Elite Business Brokers';
-        var body = encodeURIComponent(Object.keys(data).map(function (k) { return k + ': ' + data[k]; }).join('\n'));
-        // TODO-EBB: replace with CRM/webhook endpoint when wired. mailto keeps v1 functional.
-        window.location.href = 'mailto:TODO-EBB-EMAIL?subject=' + subject + '&body=' + body;
-
+        var endpoint = window.EBB_LEAD_ENDPOINT || '';
+        var leadEmail = window.EBB_LEAD_EMAIL || 'TODO-EBB-EMAIL';
         var ok = document.createElement('div');
         ok.className = 'form-ok';
-        ok.textContent = 'Almost done — your email app should open with everything filled in. Prefer to talk? Call TODO-EBB-PHONE.';
-        form.appendChild(ok);
+        if (endpoint) {
+          ok.textContent = 'Sending your request…';
+          form.appendChild(ok);
+          fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ source: 'bigbusinessbrokers.com', page: location.pathname }, data)) })
+            .then(function (r) { ok.textContent = r.ok ? 'Received — a broker will reply within one business day. Prefer to talk? Call TODO-EBB-PHONE.' : 'Something hiccuped sending that. Please email ' + leadEmail + ' instead.'; })
+            .catch(function () { ok.textContent = 'Could not reach the form service. Please email ' + leadEmail + ' instead.'; });
+        } else {
+          var subject = encodeURIComponent(data.topic || 'Valuation request') + ' — Elite Business Brokers';
+          var body = encodeURIComponent(Object.keys(data).map(function (k) { return k + ': ' + data[k]; }).join('\n'));
+          window.location.href = 'mailto:' + leadEmail + '?subject=' + subject + '&body=' + body;
+          ok.textContent = 'Almost done — your email app should open with everything filled in. Prefer to talk? Call TODO-EBB-PHONE.';
+          form.appendChild(ok);
+        }
       });
     });
   }

@@ -9,6 +9,8 @@
 - [Sell](https://bigbusinessbrokers.com/sell.html): selling process, fees, confidentiality
 - [Buy](https://bigbusinessbrokers.com/buy.html): buyer readiness and financing math
 - [FAQ](https://bigbusinessbrokers.com/faq.html): what a business is worth, costs, timelines
+- [SDE worksheet](https://bigbusinessbrokers.com/sde-worksheet.html): build SDE line by line with add-backs
+- [Valuation report](https://bigbusinessbrokers.com/valuation-report.html): what a broker-reviewed valuation covers vs comp databases
 
 ## Method (public)
 price = SDE x blended multiple. Base multiple by industry (2026 marketplace

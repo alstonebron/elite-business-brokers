@@ -133,7 +133,7 @@ if (mode === 'http') {
       res.end(out ? JSON.stringify(out) : '');
     });
   });
-  server.listen(port, () => console.error(`EBB MCP (http) listening on :${port}  POST /mcp  GET /health`));
+  server.listen(port, '0.0.0.0', () => console.error(`EBB MCP (http) listening on :${port}  POST /mcp  GET /health`));
 } else {
   const rl = createInterface({ input: process.stdin });
   rl.on('line', (line) => {

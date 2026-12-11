@@ -3,8 +3,8 @@
 FROM node:22-alpine
 
 WORKDIR /app
-COPY package.json ./
-COPY server.mjs engine.mjs ./
+COPY app/mcp/package.json ./
+COPY app/mcp/server.mjs app/mcp/engine.mjs ./
 
 ENV NODE_ENV=production \
     PORT=8787
